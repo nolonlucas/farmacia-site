@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Finalizar Compra — FarmáciaTech</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<div class="container" style="padding-top:28px;padding-bottom:60px;">
+  <h1 style="font-size:22px;font-weight:800;margin-bottom:24px;">Finalizar compra</h1>
+
+  <!-- STEPS -->
+  <div class="steps" id="steps">
+    <div class="step active" id="step-1"><div class="circ">1</div><div class="lbl">Endereço</div></div>
+    <div class="step-line" id="line-1"></div>
+    <div class="step" id="step-2"><div class="circ">2</div><div class="lbl">Pagamento</div></div>
+    <div class="step-line" id="line-2"></div>
+    <div class="step" id="step-3"><div class="circ">3</div><div class="lbl">Confirmação</div></div>
+  </div>
+
+  <div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;">
+
+    <!-- FORM AREA -->
+    <div style="flex:2;min-width:280px;">
+
+      <!-- PASSO 1: ENDEREÇO -->
+      <div id="passo-1">
+        <div style="background:white;border:1px solid #e5e7eb;border-radius:14px;padding:28px;margin-bottom:16px;">
+          <h2 style="font-size:16px;font-weight:700;margin-bottom:20px;">Endereço de entrega</h2>
+          <div class="form-group">
+            <label>CEP</label>
+            <input type="text" id="cep" placeholder="00000-000" maxlength="9" oninput="mascaraCEP(this)"/>
+            <div class="form-error" id="err-cep">CEP inválido.</div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Rua / Avenida</label>
+              <input type="text" id="rua" placeholder="Nome da rua"/>
+            </div>
+            <div class="form-group" style="flex:0 0 100px;">
+              <label>Número</label>
+              <input type="text" id="numero" placeholder="123"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Complemento <span style="color:#9ca3af;font-weight:400;">(opcional)</span></label>
+            <input type="text" id="complemento" placeholder="Apto, bloco..."/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Bairro</label>
+              <input type="text" id="bairro" placeholder="Bairro"/>
+            </div>
+            <div class="form-group">
+              <label>Cidade</label>
+              <input type="text" id="cidade" placeholder="Cidade"/>
+            </div>
+            <div class="form-group" style="flex:0 0 80px;">
+              <label>UF</label>
+              <input type="text" id="uf" placeholder="RJ" maxlength="2" style="text-transform:uppercase;"/>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <p style="font-size:13px;font-weight:600;margin-bottom:10px;">Tipo de entrega</p>
+            <div class="pay-method selected" id="entrega-normal" onclick="selecionarEntrega(this)">
+              <input type="radio" name="entrega" checked/>
+              <span class="icon">🚚</span>
+              <div>
+                <div class="lbl">Entrega padrão — Grátis acima de R$ 80</div>
+                <div style="font-size:11px;color:#9ca3af;">Receba em até 3 dias úteis</div>
+              </div>
+            </div>
+            <div class="pay-method" id="entrega-rapida" onclick="selecionarEntrega(this)">
+              <input type="radio" name="entrega"/>
+              <span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
+              <div>
+                <div class="lbl">Entrega expressa — R$ 14,90</div>
+                <div style="font-size:11px;color:#9ca3af;">Receba em até 1 hora</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="btn-form" style="max-width:240px;" onclick="irParaPasso2()">Continuar →</button>
+      </div>
+
+      <!-- PASSO 2: PAGAMENTO -->
+      <div id="passo-2" style="display:none;">
+        <div style="background:white;border:1px solid #e5e7eb;border-radius:14px;padding:28px;margin-bottom:16px;">
+          <h2 style="font-size:16px;font-weight:700;margin-bottom:20px;">Forma de pagamento</h2>
+
+          <div class="pay-method selected" id="pay-cartao" onclick="selecionarPagamento('cartao')">
+            <input type="radio" name="pagamento" checked/>
+            <span class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>
+            <div><div class="lbl">Cartão de crédito</div><div style="font-size:11px;color:#9ca3af;">Até 3x sem juros</div></div>
+          </div>
+          <div class="pay-method" id="pay-pix" onclick="selecionarPagamento('pix')">
+            <input type="radio" name="pagamento"/>
+            <span class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></span>
+            <div><div class="lbl">Pix — 5% de desconto</div><div style="font-size:11px;color:#9ca3af;">Pagamento instantâneo</div></div>
+          </div>
+          <div class="pay-method" id="pay-boleto" onclick="selecionarPagamento('boleto')">
+            <input type="radio" name="pagamento"/>
+            <span class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 8v8M11 8v8M13 8v8M17 8v8"/></svg></span>
+            <div><div class="lbl">Boleto bancário</div><div style="font-size:11px;color:#9ca3af;">Vence em 2 dias úteis</div></div>
+          </div>
+
+          <!-- CAMPOS CARTÃO -->
+          <div id="campos-cartao" style="margin-top:20px;">
+            <div class="form-group">
+              <label>Número do cartão</label>
+              <input type="text" id="num-cartao" placeholder="0000 0000 0000 0000" maxlength="19" oninput="mascaraCartao(this)"/>
+            </div>
+            <div class="form-group">
+              <label>Nome no cartão</label>
+              <input type="text" id="nome-cartao" placeholder="Como aparece no cartão" style="text-transform:uppercase;"/>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Validade</label>
+                <input type="text" id="validade" placeholder="MM/AA" maxlength="5" oninput="mascaraValidade(this)"/>
+              </div>
+              <div class="form-group">
+                <label>CVV</label>
+                <input type="text" id="cvv" placeholder="123" maxlength="3"/>
+              </div>
+              <div class="form-group">
+                <label>Parcelas</label>
+                <select id="parcelas">
+                  <option>1x sem juros</option>
+                  <option>2x sem juros</option>
+                  <option>3x sem juros</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- PIX -->
+          <div id="campos-pix" style="display:none;margin-top:20px;text-align:center;padding:24px;background:#f9fafb;border-radius:10px;">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#007b6e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:10px;"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <p style="font-size:14px;font-weight:600;">Após confirmar, exibiremos o QR Code do Pix.</p>
+            <p style="font-size:12px;color:#9ca3af;">Você terá 5 minutos para realizar o pagamento.</p>
+          </div>
+
+          <!-- BOLETO -->
+          <div id="campos-boleto" style="display:none;margin-top:20px;text-align:center;padding:24px;background:#f9fafb;border-radius:10px;">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#007b6e" stroke-width="1.4" stroke-linecap="round" style="margin-bottom:10px;"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 8v8M11 8v8M13 8v8M17 8v8"/></svg>
+            <p style="font-size:14px;font-weight:600;">Após confirmar, o boleto será gerado.</p>
+            <p style="font-size:12px;color:#9ca3af;">Vencimento em 2 dias úteis.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-form" style="max-width:140px;background:#f3f4f6;color:#111;" onclick="irParaPasso(1)">← Voltar</button>
+          <button class="btn-form" style="max-width:240px;" onclick="irParaPasso3()">Revisar pedido →</button>
+        </div>
+      </div>
+
+      <!-- PASSO 3: REVISÃO -->
+      <div id="passo-3" style="display:none;">
+        <div style="background:white;border:1px solid #e5e7eb;border-radius:14px;padding:28px;margin-bottom:16px;">
+          <h2 style="font-size:16px;font-weight:700;margin-bottom:20px;">Revisar e confirmar</h2>
+
+          <div style="margin-bottom:18px;">
+            <div style="font-size:13px;font-weight:700;color:#007b6e;margin-bottom:8px;">ENTREGA</div>
+            <div id="resumo-endereco" style="font-size:13px;color:#4b5563;line-height:1.8;"></div>
+          </div>
+
+          <div style="margin-bottom:18px;padding-top:14px;border-top:1px solid #e5e7eb;">
+            <div style="font-size:13px;font-weight:700;color:#007b6e;margin-bottom:8px;">PAGAMENTO</div>
+            <div id="resumo-pagamento" style="font-size:13px;color:#4b5563;"></div>
+          </div>
+
+          <div style="padding-top:14px;border-top:1px solid #e5e7eb;">
+            <div style="font-size:13px;font-weight:700;color:#007b6e;margin-bottom:8px;">ITENS</div>
+            <div id="resumo-itens"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-form" style="max-width:140px;background:#f3f4f6;color:#111;" onclick="irParaPasso(2)">← Voltar</button>
+          <button class="btn-form" style="max-width:260px;background:#007b6e;" onclick="confirmarPedido()" id="btn-confirmar">
+            Confirmar pedido
+          </button>
+        </div>
+      </div>
+
+      <!-- SUCESSO -->
+      <div id="passo-sucesso" style="display:none;">
+        <div class="order-success">
+          <div class="check">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#007b6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h1 style="font-size:26px;font-weight:800;margin-bottom:10px;">Pedido confirmado!</h1>
+          <p style="color:#4b5563;margin-bottom:6px;">Seu pedido <strong id="num-pedido"></strong> foi recebido com sucesso.</p>
+          <p style="font-size:13px;color:#9ca3af;margin-bottom:28px;">Você receberá uma confirmação em breve.</p>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="conta.html" class="btn-comprar" style="display:inline-block;text-align:center;">Ver meus pedidos</a>
+            <a href="produtos.html" class="btn-comprar-now" style="display:inline-block;text-align:center;">Continuar comprando</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RESUMO LATERAL -->
+    <div style="flex:1;min-width:240px;" id="resumo-lateral"></div>
+
+  </div>
+</div>
+
+<footer><div id="app-footer"></div></footer>
+
+<div id="toast"></div>
+<script src="js/main.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  mountLayout("");
+  updateCartBadge();
+  updateUserUI();
+
+  let pagamentoAtual = "cartao";
+  let entregaRapida  = false;
+
+  function renderResumoLateral() {
+    const items = cartItemsDetalhados();
+    const total = cartTotal();
+    const frete = entregaRapida ? 14.90 : (total >= 80 ? 0 : 9.90);
+    document.getElementById("resumo-lateral").innerHTML = `
+      <div class="cart-summary">
+        <h3>Resumo do pedido</h3>
+        ${items.map(i => `
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#4b5563;margin-bottom:7px;">
+            <span>${i.emoji} ${i.nome} x${i.qtd}</span>
+            <span>${brl(i.subtotal)}</span>
+          </div>`).join("")}
+        <div style="border-top:1px solid #e5e7eb;margin:10px 0;"></div>
+        <div class="summary-row"><span>Subtotal</span><span>${brl(total)}</span></div>
+        <div class="summary-row"><span>Frete</span><span>${frete === 0 ? "Grátis" : brl(frete)}</span></div>
+        ${pagamentoAtual === "pix" ? `<div class="summary-row" style="color:#16a34a;"><span>Desconto Pix (5%)</span><span>-${brl(total*0.05)}</span></div>` : ""}
+        <div class="summary-row total"><span>Total</span><span>${brl(total + frete - (pagamentoAtual === "pix" ? total*0.05 : 0))}</span></div>
+      </div>`;
+  }
+
+  function selecionarEntrega(el) {
+    document.querySelectorAll(".pay-method").forEach(x => x.classList.remove("selected"));
+    el.classList.add("selected");
+    el.querySelector("input").checked = true;
+    entregaRapida = el.id === "entrega-rapida";
+    renderResumoLateral();
+  }
+
+  function selecionarPagamento(tipo) {
+    pagamentoAtual = tipo;
+    ["cartao","pix","boleto"].forEach(t => {
+      document.getElementById("pay-"+t).classList.toggle("selected", t===tipo);
+      document.getElementById("campos-"+t).style.display = t===tipo ? "block" : "none";
+    });
+    renderResumoLateral();
+  }
+
+  function mascaraCEP(el) {
+    let v = el.value.replace(/\D/g,"").slice(0,8);
+    el.value = v.length > 5 ? v.slice(0,5)+"-"+v.slice(5) : v;
+  }
+  function mascaraCartao(el) {
+    let v = el.value.replace(/\D/g,"").slice(0,16);
+    el.value = v.replace(/(.{4})/g,"$1 ").trim();
+  }
+  function mascaraValidade(el) {
+    let v = el.value.replace(/\D/g,"").slice(0,4);
+    el.value = v.length > 2 ? v.slice(0,2)+"/"+v.slice(2) : v;
+  }
+
+  function irParaPasso(n) {
+    [1,2,3].forEach(i => {
+      document.getElementById("passo-"+i).style.display = i===n ? "block" : "none";
+      document.getElementById("step-"+i).className = "step" + (i===n ? " active" : i<n ? " done" : "");
+      if (i < 3) document.getElementById("line-"+i).className = "step-line" + (i<n ? " done" : "");
+    });
+    renderResumoLateral();
+  }
+
+  function irParaPasso2() {
+    const cep = document.getElementById("cep").value.replace(/\D/g,"");
+    if (cep.length !== 8) { document.getElementById("err-cep").classList.add("show"); return; }
+    document.getElementById("err-cep").classList.remove("show");
+    irParaPasso(2);
+  }
+
+  function irParaPasso3() {
+    // preencher resumos
+    const cep  = document.getElementById("cep").value;
+    const rua  = document.getElementById("rua").value || "Rua não informada";
+    const num  = document.getElementById("numero").value || "S/N";
+    const bair = document.getElementById("bairro").value || "—";
+    const cid  = document.getElementById("cidade").value || "—";
+    const uf   = document.getElementById("uf").value || "—";
+    const comp = document.getElementById("complemento").value;
+
+    document.getElementById("resumo-endereco").innerHTML =
+      `${rua}, ${num}${comp ? ", "+comp : ""}<br>${bair} — ${cid}/${uf}<br>CEP: ${cep}<br>${entregaRapida ? "Entrega Expressa (1h)" : "Entrega Padrão (até 3 dias)"}`;
+
+    const labels = {cartao:"Cartão de crédito", pix:"Pix (5% desconto)", boleto:"Boleto bancário"};
+    document.getElementById("resumo-pagamento").textContent = labels[pagamentoAtual];
+
+    const items = cartItemsDetalhados();
+    document.getElementById("resumo-itens").innerHTML = items.map(i =>
+      `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <span style="font-size:22px;">${i.emoji}</span>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:600;">${i.nome}</div>
+          <div style="font-size:11px;color:#9ca3af;">${i.qtd}x ${brl(i.preco)}</div>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:#007b6e;">${brl(i.subtotal)}</div>
+      </div>`).join("");
+
+    irParaPasso(3);
+  }
+
+  function confirmarPedido() {
+    const btn = document.getElementById("btn-confirmar");
+    btn.disabled = true;
+    btn.textContent = "Processando...";
+
+    setTimeout(() => {
+      const total = cartTotal();
+      const frete = entregaRapida ? 14.90 : (total >= 80 ? 0 : 9.90);
+      const desconto = pagamentoAtual === "pix" ? total * 0.05 : 0;
+      const numero = "#" + Math.floor(100000 + Math.random() * 900000);
+
+      // salvar pedido na conta
+      const pedidos = JSON.parse(sessionStorage.getItem("farmacia_pedidos") || "[]");
+      pedidos.unshift({
+        numero,
+        data: new Date().toLocaleDateString("pt-BR"),
+        itens: cartCount(),
+        total: total + frete - desconto
+      });
+      sessionStorage.setItem("farmacia_pedidos", JSON.stringify(pedidos));
+
+      clearCart();
+
+      [1,2,3].forEach(i => {
+        document.getElementById("passo-"+i).style.display = "none";
+        document.getElementById("step-"+i).className = "step done";
+      });
+      document.getElementById("resumo-lateral").innerHTML = "";
+      document.getElementById("num-pedido").textContent = numero;
+      document.getElementById("passo-sucesso").style.display = "block";
+      updateCartBadge();
+    }, 1800);
+  }
+
+  if (cartCount() === 0) {
+    document.querySelector(".container").innerHTML = `
+      <div class="empty-state">
+        <div class="big-icon">🛒</div>
+        <h3>Sua cesta está vazia</h3>
+        <a href="produtos.html" style="color:#007b6e;font-weight:600;display:inline-block;margin-top:14px;">Ver produtos →</a>
+      </div>`;
+  } else {
+    renderResumoLateral();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Produto — FarmáciaTech</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<div class="container" style="padding-top:28px;" id="conteudo"></div>
+
+<footer><div id="app-footer"></div></footer>
+
+<div id="toast"></div>
+<script src="js/main.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  mountLayout("produtos");
+  updateCartBadge();
+  updateUserUI();
+
+  const id  = parseInt(new URLSearchParams(location.search).get("id"));
+  const med = medicamentos.find(m => m.id === id);
+  let qtdSelecionada = 1;
+
+  if (!med) {
+    document.getElementById("conteudo").innerHTML = `
+      <div class="empty-state">
+        <div class="big-icon">😕</div>
+        <h3>Produto não encontrado</h3>
+        <a href="produtos.html" style="color:#007b6e;font-weight:600;">← Voltar aos produtos</a>
+      </div>`;
+  } else {
+    document.title = med.nome + " — FarmáciaTech";
+    const orig = precoOriginal(med);
+    const relacionados = medicamentos.filter(m => m.categoria === med.categoria && m.id !== med.id).slice(0,4);
+
+    document.getElementById("conteudo").innerHTML = `
+      <div style="font-size:13px;color:#9ca3af;margin-bottom:22px;">
+        <a href="index.html" style="color:#007b6e;">Início</a> /
+        <a href="produtos.html" style="color:#007b6e;">Medicamentos</a> /
+        <a href="produtos.html?categoria=${med.categoria}" style="color:#007b6e;">${med.categoria}</a> /
+        <span>${med.nome}</span>
+      </div>
+
+      <div class="produto-layout">
+        <div class="produto-img">${mediaHTML(med, "produto-img-media")}</div>
+        <div class="produto-info">
+          ${med.oferta ? `<div style="display:inline-block;background:#e53e3e;color:white;font-size:11px;font-weight:700;padding:3px 12px;border-radius:4px;margin-bottom:12px;">OFERTA -${med.desconto}%</div>` : ""}
+          <h1 style="font-size:26px;font-weight:800;margin-bottom:6px;">${med.nome}</h1>
+          <div style="font-size:13px;color:#007b6e;font-weight:600;margin-bottom:14px;">📂 ${med.categoria}</div>
+          <p style="font-size:15px;color:#4b5563;line-height:1.6;margin-bottom:20px;">${med.descricao}</p>
+
+          <div class="produto-preco-box">
+            ${orig ? `<div style="font-size:13px;color:#9ca3af;text-decoration:line-through;">De ${brl(orig)}</div>` : ""}
+            <div class="big">${brl(med.preco)}</div>
+            <div class="parcela">ou 3x de ${brl(med.preco/3)} sem juros</div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+            <span style="font-size:13px;color:#4b5563;">Estoque disponível:</span>
+            <span style="font-size:15px;font-weight:700;color:${med.quantidade < 30 ? "#e53e3e" : "#007b6e"};">${med.quantidade} unidades</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+            <span style="font-size:13px;font-weight:600;">Quantidade:</span>
+            <div class="qty-control">
+              <button onclick="alterarQtd(-1)">−</button>
+              <span id="qtd-sel">1</span>
+              <button onclick="alterarQtd(1)">+</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn-comprar" onclick="comprar()">🛒 Adicionar à cesta</button>
+            <button class="btn-comprar-now" onclick="comprarAgora()">⚡ Comprar agora</button>
+          </div>
+
+          <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;">
+            <span style="font-size:12px;color:#4b5563;">🚀 Entrega em <strong>1 hora</strong></span>
+            <span style="font-size:12px;color:#4b5563;">🏪 Retire <strong>grátis</strong> em 30min</span>
+            <span style="font-size:12px;color:#4b5563;">🔒 Compra <strong>segura</strong></span>
+          </div>
+        </div>
+      </div>
+
+      ${relacionados.length > 0 ? `
+        <div class="section-header" style="margin-top:48px;">
+          <h2 class="section-title">Produtos relacionados</h2>
+          <a href="produtos.html?categoria=${med.categoria}" class="section-link">Ver mais →</a>
+        </div>
+        <div class="products-grid">${relacionados.map(r => cardHTML(r)).join("")}</div>
+      ` : ""}
+    `;
+  }
+
+  function alterarQtd(delta) {
+    qtdSelecionada = Math.max(1, Math.min(med.quantidade, qtdSelecionada + delta));
+    document.getElementById("qtd-sel").textContent = qtdSelecionada;
+  }
+
+  function comprar() {
+    addToCart(med.id, qtdSelecionada);
+  }
+
+  function comprarAgora() {
+    addToCart(med.id, qtdSelecionada);
+    setTimeout(() => location.href = "carrinho.html", 400);
+  }
+</script>
+</body>
+</html>

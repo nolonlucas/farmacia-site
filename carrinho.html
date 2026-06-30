@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Minha Cesta — FarmáciaTech</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<div class="container" style="padding-top:28px;">
+  <h1 style="font-size:24px;font-weight:800;margin-bottom:24px;">Minha Cesta</h1>
+
+  <div id="cart-wrap"></div>
+</div>
+
+<footer><div id="app-footer"></div></footer>
+
+<div id="toast"></div>
+<script src="js/main.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  mountLayout("produtos");
+  updateUserUI();
+
+  function render() {
+    const items = cartItemsDetalhados();
+    updateCartBadge();
+    const wrap = document.getElementById("cart-wrap");
+
+    if (items.length === 0) {
+      wrap.innerHTML = `
+        <div class="empty-state">
+          <div class="big-icon">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          </div>
+          <h3>Sua cesta está vazia</h3>
+          <p>Adicione produtos para continuar a compra.</p>
+          <a href="produtos.html" style="color:#007b6e;font-weight:600;display:inline-block;margin-top:14px;">Ver produtos →</a>
+        </div>`;
+      return;
+    }
+
+    const total = cartTotal();
+    const frete = total >= 80 ? 0 : 9.90;
+
+    wrap.innerHTML = `
+      <div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;">
+        <div style="flex:2;min-width:300px;">
+          ${items.map(i => `
+            <div class="cart-item">
+              <div class="emoji">${i.emoji}</div>
+              <div class="info">
+                <div class="nome">${i.nome}</div>
+                <div class="cat">${i.categoria} • ${brl(i.preco)} cada</div>
+              </div>
+              <div class="qty-control">
+                <button onclick="mudarQtd(${i.id},-1)">−</button>
+                <span>${i.qtd}</span>
+                <button onclick="mudarQtd(${i.id},1)">+</button>
+              </div>
+              <div class="preco">${brl(i.subtotal)}</div>
+              <button class="btn-remove" onclick="removerItem(${i.id})" title="Remover">✕</button>
+            </div>
+          `).join("")}
+          <a href="produtos.html" style="display:inline-block;margin-top:8px;font-size:13px;color:#007b6e;font-weight:600;">← Continuar comprando</a>
+        </div>
+
+        <div style="flex:1;min-width:260px;">
+          <div class="cart-summary">
+            <h3>Resumo do pedido</h3>
+            <div class="summary-row"><span>Subtotal (${cartCount()} itens)</span><span>${brl(total)}</span></div>
+            <div class="summary-row"><span>Frete</span><span>${frete === 0 ? "Grátis" : brl(frete)}</span></div>
+            ${frete > 0 ? `<div style="font-size:11px;color:#9ca3af;margin-bottom:10px;">Faltam ${brl(80-total)} para frete grátis</div>` : ""}
+            <div class="summary-row total"><span>Total</span><span>${brl(total+frete)}</span></div>
+            <button class="btn-form" onclick="location.href='checkout.html'">Finalizar compra</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function mudarQtd(id, delta) {
+    const cart = getCart();
+    const item = cart.find(i => i.id === id);
+    if (!item) return;
+    const med = medicamentos.find(m => m.id === id);
+    const novaQtd = item.qtd + delta;
+    if (novaQtd < 1) { removerItem(id); return; }
+    if (novaQtd > med.quantidade) { showToast("⚠️ Estoque máximo atingido"); return; }
+    updateCartQty(id, novaQtd);
+    render();
+  }
+
+  function removerItem(id) {
+    removeFromCart(id);
+    showToast("🗑️ Item removido da cesta");
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

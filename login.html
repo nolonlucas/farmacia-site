@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Entrar — FarmáciaTech</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<div class="container">
+  <div class="form-card">
+    <h1>Bem-vindo de volta</h1>
+    <p class="sub">Entre na sua conta para continuar</p>
+
+    <form id="form-login" novalidate>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="email" placeholder="seu@email.com" required/>
+        <div class="form-error" id="err-email">Digite um e-mail válido.</div>
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="senha" placeholder="••••••••" required/>
+        <div class="form-error" id="err-senha">A senha deve ter no mínimo 4 caracteres.</div>
+      </div>
+      <button type="submit" class="btn-form">Entrar</button>
+    </form>
+
+    <div class="form-divider">ou</div>
+
+    <button class="btn-form" style="background:#f3f4f6;color:#111827;" onclick="loginDemo()">
+      Entrar com conta demo
+    </button>
+
+    <div class="form-footer">
+      Não tem conta? <a href="cadastro.html">Cadastre-se grátis</a>
+    </div>
+  </div>
+</div>
+
+<footer><div id="app-footer"></div></footer>
+
+<div id="toast"></div>
+<script src="js/main.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  mountLayout("");
+  updateCartBadge();
+  updateUserUI();
+
+  document.getElementById("form-login").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const senha = document.getElementById("senha").value;
+    let valido = true;
+
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    document.getElementById("err-email").classList.toggle("show", !emailOk);
+    if (!emailOk) valido = false;
+
+    const senhaOk = senha.length >= 4;
+    document.getElementById("err-senha").classList.toggle("show", !senhaOk);
+    if (!senhaOk) valido = false;
+
+    if (!valido) return;
+
+    const nome = email.split("@")[0].replace(/[._]/g, " ");
+    setUser({ nome: nome.charAt(0).toUpperCase() + nome.slice(1), email });
+    showToast("✅ Login realizado com sucesso!");
+    setTimeout(() => location.href = "conta.html", 700);
+  });
+
+  function loginDemo() {
+    setUser({ nome: "Maria Silva", email: "maria.silva@email.com" });
+    showToast("✅ Entrou como usuário demo!");
+    setTimeout(() => location.href = "conta.html", 700);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Criar conta — FarmáciaTech</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<div class="container">
+  <div class="form-card">
+    <h1>Criar sua conta</h1>
+    <p class="sub">Leva menos de 1 minuto</p>
+
+    <form id="form-cadastro" novalidate>
+      <div class="form-group">
+        <label>Nome completo</label>
+        <input type="text" id="nome" placeholder="Seu nome" required/>
+        <div class="form-error" id="err-nome">Digite seu nome completo.</div>
+      </div>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="email" placeholder="seu@email.com" required/>
+        <div class="form-error" id="err-email">Digite um e-mail válido.</div>
+      </div>
+      <div class="form-group">
+        <label>CPF</label>
+        <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" required/>
+        <div class="form-error" id="err-cpf">Digite um CPF válido (11 dígitos).</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" id="senha" placeholder="Mín. 6 caracteres" required/>
+          <div class="form-error" id="err-senha">Mínimo de 6 caracteres.</div>
+        </div>
+        <div class="form-group">
+          <label>Confirmar senha</label>
+          <input type="password" id="senha2" placeholder="Repita a senha" required/>
+          <div class="form-error" id="err-senha2">As senhas não coincidem.</div>
+        </div>
+      </div>
+      <button type="submit" class="btn-form">Criar minha conta</button>
+    </form>
+
+    <div class="form-footer">
+      Já tem conta? <a href="login.html">Entrar</a>
+    </div>
+  </div>
+</div>
+
+<footer><div id="app-footer"></div></footer>
+
+<div id="toast"></div>
+<script src="js/main.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  mountLayout("");
+  updateCartBadge();
+  updateUserUI();
+
+  document.getElementById("cpf").addEventListener("input", function(e) {
+    let v = e.target.value.replace(/\D/g, "").slice(0,11);
+    v = v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    e.target.value = v;
+  });
+
+  document.getElementById("form-cadastro").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const nome   = document.getElementById("nome").value.trim();
+    const email  = document.getElementById("email").value.trim();
+    const cpf    = document.getElementById("cpf").value.trim();
+    const senha  = document.getElementById("senha").value;
+    const senha2 = document.getElementById("senha2").value;
+    let valido = true;
+
+    const nomeOk = nome.split(" ").filter(Boolean).length >= 2;
+    document.getElementById("err-nome").classList.toggle("show", !nomeOk);
+    if (!nomeOk) valido = false;
+
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    document.getElementById("err-email").classList.toggle("show", !emailOk);
+    if (!emailOk) valido = false;
+
+    const cpfOk = cpf.replace(/\D/g,"").length === 11;
+    document.getElementById("err-cpf").classList.toggle("show", !cpfOk);
+    if (!cpfOk) valido = false;
+
+    const senhaOk = senha.length >= 6;
+    document.getElementById("err-senha").classList.toggle("show", !senhaOk);
+    if (!senhaOk) valido = false;
+
+    const senha2Ok = senha === senha2 && senha2.length > 0;
+    document.getElementById("err-senha2").classList.toggle("show", !senha2Ok);
+    if (!senha2Ok) valido = false;
+
+    if (!valido) return;
+
+    setUser({ nome, email, cpf });
+    showToast("🎉 Conta criada com sucesso!");
+    setTimeout(() => location.href = "conta.html", 700);
+  });
+</script>
+</body>
+</html>

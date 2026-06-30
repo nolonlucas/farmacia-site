@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Minha Conta — FarmáciaTech</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<div class="container" style="padding-top:28px;" id="conteudo"></div>
+
+<footer><div id="app-footer"></div></footer>
+
+<div id="toast"></div>
+<script src="js/main.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  mountLayout("");
+  updateCartBadge();
+  updateUserUI();
+
+  const user = getUser();
+  const cont = document.getElementById("conteudo");
+
+  if (!user) {
+    cont.innerHTML = `
+      <div class="empty-state">
+        <div class="big-icon">
+          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Você precisa entrar para ver sua conta</h3>
+        <a href="login.html" style="color:#007b6e;font-weight:600;display:inline-block;margin-top:12px;">Fazer login →</a>
+      </div>`;
+  } else {
+    const pedidos = JSON.parse(sessionStorage.getItem("farmacia_pedidos") || "[]");
+    cont.innerHTML = `
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+        <aside class="sidebar" style="width:230px;">
+          <div style="text-align:center;padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid #e5e7eb;">
+            <div style="width:60px;height:60px;border-radius:50%;background:#e6f4f2;color:#007b6e;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin:0 auto 10px;">
+              ${user.nome.charAt(0).toUpperCase()}
+            </div>
+            <div style="font-size:14px;font-weight:700;">${user.nome}</div>
+            <div style="font-size:12px;color:#9ca3af;">${user.email}</div>
+          </div>
+          <div class="account-menu">
+            <a href="conta.html" class="active">Minha conta</a>
+            <a href="#pedidos-section" onclick="document.getElementById('pedidos-section').scrollIntoView({behavior:'smooth'})">Meus pedidos</a>
+            <a href="carrinho.html">Minha cesta</a>
+            <a href="produtos.html">Continuar comprando</a>
+            <a href="#" class="danger" onclick="event.preventDefault();logout()">Sair</a>
+          </div>
+        </aside>
+
+        <div style="flex:1;min-width:280px;">
+          <div style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:24px;margin-bottom:20px;">
+            <h2 style="font-size:16px;font-weight:700;margin-bottom:16px;">Dados pessoais</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;">
+              <div><div style="font-size:11px;color:#9ca3af;">NOME COMPLETO</div><div style="font-size:14px;font-weight:600;">${user.nome}</div></div>
+              <div><div style="font-size:11px;color:#9ca3af;">E-MAIL</div><div style="font-size:14px;font-weight:600;">${user.email}</div></div>
+              <div><div style="font-size:11px;color:#9ca3af;">CPF</div><div style="font-size:14px;font-weight:600;">${user.cpf || "Não informado"}</div></div>
+            </div>
+          </div>
+
+          <div id="pedidos-section" style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:24px;">
+            <h2 style="font-size:16px;font-weight:700;margin-bottom:16px;">Meus pedidos</h2>
+            ${pedidos.length === 0 ? `
+              <p style="font-size:13px;color:#9ca3af;">Você ainda não fez nenhum pedido nesta sessão.</p>
+            ` : pedidos.map(p => `
+              <div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px 18px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong style="font-size:13px;">Pedido #${p.numero}</strong>
+                  <span style="font-size:11px;background:#e6f4f2;color:#007b6e;padding:3px 10px;border-radius:20px;font-weight:600;">Confirmado</span>
+                </div>
+                <div style="font-size:12px;color:#9ca3af;">${p.data} • ${p.itens} item(ns) • <strong style="color:#007b6e;">${brl(p.total)}</strong></div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Medicamentos — FarmáciaTech</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<div class="container" style="padding-top:28px;">
+  <div class="layout-sidebar">
+
+    <aside class="sidebar">
+      <h3>Categorias</h3>
+      <div id="cat-links"></div>
+    </aside>
+
+    <div class="sidebar-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+        <h1 id="page-title" style="font-size:20px;font-weight:700;"></h1>
+        <span id="count" style="font-size:13px;color:#9ca3af;"></span>
+      </div>
+
+      <div class="page-search">
+        <input type="text" id="busca-input" placeholder="Buscar produto..."/>
+        <button onclick="aplicarBusca()">Buscar</button>
+      </div>
+
+      <div class="products-grid" id="grid-produtos"></div>
+
+      <div class="empty-state" id="empty" style="display:none;">
+        <div class="big-icon">🔍</div>
+        <h3>Nenhum produto encontrado</h3>
+        <p>Tente outro termo ou selecione outra categoria.</p>
+        <a href="produtos.html" style="color:#007b6e;font-weight:600;display:inline-block;margin-top:12px;">Ver todos →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer><div id="app-footer"></div></footer>
+
+<div id="toast"></div>
+<script src="js/main.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  mountLayout("produtos");
+  updateCartBadge();
+  updateUserUI();
+
+  const params  = new URLSearchParams(location.search);
+  let catAtual  = params.get("categoria") || "Todos";
+  let buscaAtual= params.get("busca") || "";
+  const sóOferta= params.get("oferta") === "1";
+
+  const catLinks = document.getElementById("cat-links");
+  categorias.forEach(c => {
+    const a = document.createElement("a");
+    a.href = `produtos.html?categoria=${encodeURIComponent(c)}`;
+    a.textContent = c;
+    if (c === catAtual) a.classList.add("active");
+    catLinks.appendChild(a);
+  });
+
+  document.getElementById("busca-input").value = buscaAtual;
+  document.getElementById("busca-input").addEventListener("keydown", e => { if(e.key==="Enter") aplicarBusca(); });
+  function aplicarBusca() {
+    const q = document.getElementById("busca-input").value.trim();
+    const url = new URLSearchParams();
+    if (catAtual !== "Todos") url.set("categoria", catAtual);
+    if (q) url.set("busca", q);
+    location.href = "produtos.html?" + url.toString();
+  }
+
+  let lista = [...medicamentos];
+  if (sóOferta) lista = lista.filter(m => m.oferta);
+  if (catAtual !== "Todos") lista = lista.filter(m => m.categoria === catAtual);
+  if (buscaAtual) {
+    const b = buscaAtual.toLowerCase();
+    lista = lista.filter(m => m.nome.toLowerCase().includes(b) || m.descricao.toLowerCase().includes(b));
+  }
+
+  document.getElementById("page-title").textContent =
+    sóOferta ? "🔥 Ofertas do dia" :
+    buscaAtual ? `Resultados para "${buscaAtual}"` :
+    catAtual !== "Todos" ? catAtual : "Todos os Medicamentos";
+  document.getElementById("count").textContent = lista.length + " produto(s)";
+
+  const grid = document.getElementById("grid-produtos");
+  if (lista.length === 0) {
+    document.getElementById("empty").style.display = "block";
+  } else {
+    grid.innerHTML = lista.map(m => cardHTML(m)).join("");
+  }
+</script>
+</body>
+</html>

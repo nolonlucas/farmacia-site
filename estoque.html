@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Painel de Estoque — FarmáciaTech</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<div class="container" style="padding-top:28px;">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1 style="font-size:24px;font-weight:800;">Painel de Estoque</h1>
+
+    </div>
+    <button onclick="exportarJSON()"
+      style="background:#007b6e;color:white;border:none;border-radius:8px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;">
+      ⬇ Exportar JSON
+    </button>
+  </div>
+
+  <div class="admin-cards" id="admin-cards"></div>
+
+  <div class="tbl-wrap">
+    <div class="tbl-header">
+      <h2>Todos os Medicamentos</h2>
+      <input class="tbl-filter" type="text" placeholder="Filtrar por nome..." oninput="filtrar(this.value)"/>
+    </div>
+    <div style="overflow-x:auto;">
+      <table id="tabela">
+        <thead>
+          <tr>
+            <th>ID</th><th>MEDICAMENTO</th><th>CATEGORIA</th>
+            <th style="text-align:right;">PREÇO</th>
+            <th style="text-align:center;">QUANTIDADE</th>
+            <th style="text-align:center;">AÇÕES (ptr→qtd)</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer><div id="app-footer"></div></footer>
+
+<div id="toast"></div>
+<script src="js/main.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  mountLayout("estoque");
+  updateCartBadge();
+  updateUserUI();
+
+  const estoque = medicamentos.map(m => ({...m}));
+
+  function renderCards() {
+    const total = estoque.reduce((s,m) => s+m.quantidade, 0);
+    const baixo = estoque.filter(m => m.quantidade < 30).length;
+    const oferts = estoque.filter(m => m.oferta).length;
+    document.getElementById("admin-cards").innerHTML = `
+      <div class="admin-card"><div class="ico">💊</div><div class="num">${estoque.length}</div><div class="lbl">Total de produtos</div></div>
+      <div class="admin-card"><div class="ico">📊</div><div class="num">${total}</div><div class="lbl">Unidades em estoque</div></div>
+      <div class="admin-card"><div class="ico">⚠️</div><div class="num" style="color:#e53e3e;">${baixo}</div><div class="lbl">Estoque baixo (&lt;30)</div></div>
+      <div class="admin-card"><div class="ico">🔥</div><div class="num" style="color:#d4a800;">${oferts}</div><div class="lbl">Em oferta</div></div>
+    `;
+  }
+
+  function renderTabela(lista) {
+    document.getElementById("tbody").innerHTML = lista.map(m => `
+      <tr id="row-${m.id}">
+        <td style="color:#9ca3af;font-weight:600;">#${m.id}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:22px;">${m.emoji}</span>
+            <div>
+              <div style="font-size:14px;font-weight:600;">${m.nome}</div>
+              <div style="font-size:11px;color:#9ca3af;">${m.descricao.substring(0,45)}...</div>
+            </div>
+          </div>
+        </td>
+        <td><span style="background:#e6f4f2;color:#007b6e;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;">${m.categoria}</span></td>
+        <td style="text-align:right;font-size:14px;font-weight:700;color:#007b6e;">${brl(m.preco)}</td>
+        <td style="text-align:center;">
+          <span id="qtd-${m.id}" style="font-size:18px;font-weight:800;color:${m.quantidade<20?"#e53e3e":m.quantidade<50?"#d4a800":"#007b6e"};">${m.quantidade}</span>
+          <div style="font-size:10px;color:#9ca3af;">unidades</div>
+        </td>
+        <td style="text-align:center;">
+          <div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap;">
+            <button onclick="op(${m.id},-10)" style="background:#fef2f2;color:#e53e3e;border:1px solid #fecaca;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;">−10</button>
+            <button onclick="op(${m.id},-1)"  style="background:#fef2f2;color:#e53e3e;border:1px solid #fecaca;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;">−1</button>
+            <button onclick="op(${m.id},1)"   style="background:#e6f4f2;color:#007b6e;border:1px solid #a7f3d0;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;">+1</button>
+            <button onclick="op(${m.id},10)"  style="background:#e6f4f2;color:#007b6e;border:1px solid #a7f3d0;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;">+10</button>
+            <button onclick="op(${m.id},50)"  style="background:#007b6e;color:white;border:none;border-radius:6px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;">+50</button>
+          </div>
+        </td>
+      </tr>`).join("");
+  }
+
+  function op(id, delta) {
+    const ptr = estoque.find(m => m.id === id);
+    if (!ptr) return;
+    if (delta < 0 && ptr.quantidade + delta < 0) { showToast("⚠️ Estoque insuficiente!"); return; }
+    ptr.quantidade += delta;
+    const el = document.getElementById("qtd-"+id);
+    el.textContent = ptr.quantidade;
+    el.style.color = ptr.quantidade<20?"#e53e3e":ptr.quantidade<50?"#d4a800":"#007b6e";
+    el.style.transform = "scale(1.4)";
+    setTimeout(() => el.style.transform = "scale(1)", 200);
+    renderCards();
+    addLog(id, ptr.nome, delta, ptr.quantidade);
+    showToast((delta>0?"📦 +":"📉 ")+Math.abs(delta)+" — "+ptr.nome);
+  }
+
+  function addLog(id, nome, delta, novaQtd) {
+    const log = document.getElementById("log");
+    const op  = delta>0 ? `+= ${delta}` : `-= ${Math.abs(delta)}`;
+    const now = new Date().toLocaleTimeString("pt-BR");
+    const div = document.createElement("div");
+    div.innerHTML = `<span style="color:#9ca3af;">[${now}]</span> <span style="color:#a6e3a1;">ptr</span> = &amp;estoque[<span style="color:#f38ba8;">${id}</span>]; &nbsp;<span style="color:#a6e3a1;">ptr</span>-&gt;quantidade <span style="color:#f38ba8;">${op}</span>; &nbsp;<span style="color:#6c7086;">// "${nome}" → ${novaQtd} un.</span>`;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function limparLog() { document.getElementById("log").innerHTML = '<span style="color:#9ca3af;">// Log limpo.</span>'; }
+  function filtrar(t) { document.querySelectorAll("#tbody tr").forEach(r => { r.style.display = r.textContent.toLowerCase().includes(t.toLowerCase())?"":"none"; }); }
+  function exportarJSON() {
+    const blob = new Blob([JSON.stringify(estoque,null,2)],{type:"application/json"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "estoque.json"; a.click();
+    showToast("✅ JSON exportado!");
+  }
+
+  renderCards();
+  renderTabela(estoque);
+</script>
+</body>
+</html>
